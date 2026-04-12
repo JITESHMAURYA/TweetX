@@ -25,6 +25,7 @@ fun MainScreen() {
     var newTweet by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
     var likedTweetIds by remember { mutableStateOf(setOf<String>()) }
+    var selectedFilter by remember { mutableStateOf(FilterType.ALL) }
 
     fun loadTweets() {
         isLoading = true
@@ -102,6 +103,41 @@ fun MainScreen() {
             }
             HorizontalDivider(color = TwitterBorder)
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+
+                Button(
+                    onClick = { selectedFilter = FilterType.ALL },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedFilter == FilterType.ALL) TwitterBlue else Color.DarkGray
+                    )
+                ) {
+                    Text("All")
+                }
+
+                Button(
+                    onClick = { selectedFilter = FilterType.MY_TWEETS },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedFilter == FilterType.MY_TWEETS) TwitterBlue else Color.DarkGray
+                    )
+                ) {
+                    Text("My Tweets")
+                }
+
+                Button(
+                    onClick = { selectedFilter = FilterType.LIKED },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedFilter == FilterType.LIKED) TwitterBlue else Color.DarkGray
+                    )
+                ) {
+                    Text("Liked")
+                }
+            }
+
             // Tweet input area
             Column(modifier = Modifier.padding(16.dp)) {
 
@@ -146,8 +182,13 @@ fun MainScreen() {
                     CircularProgressIndicator(color = TwitterBlue)
                 }
             } else {
+                val filteredTweets = when (selectedFilter) {
+                    FilterType.ALL -> tweets
+                    FilterType.MY_TWEETS -> tweets.filter { it.username == username }
+                    FilterType.LIKED -> tweets.filter { it.id in likedTweetIds }
+                }
                 LazyColumn {
-                    items(tweets) { tweet ->
+                    items(filteredTweets) { tweet ->
                         TweetCard(
                             tweet = tweet,
                             isLiked = tweet.id in likedTweetIds,
